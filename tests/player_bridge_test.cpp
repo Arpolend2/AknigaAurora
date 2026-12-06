@@ -103,6 +103,8 @@ Item {
           "set user agent before initial navigation");
     QObject *trackInfo = root->findChild<QObject *>("playerTrackInfo");
     check(trackInfo, "find player layout");
+    QObject *navigationIndicator = root->findChild<QObject *>("navigationIndicator");
+    check(navigationIndicator, "find native navigation indicator");
     QObject *touch = root->findChild<QObject *>("webTouchInput");
     check(touch, "find touch input");
     QObject *topBar = root->findChild<QObject *>("topBar");
@@ -120,10 +122,16 @@ Item {
 
     check(QMetaObject::invokeMethod(root.data(), "navigateBack"), "invoke unavailable back navigation");
     check(webView->property("backCount").toInt() == 0, "unavailable back navigation is ignored");
+    check(root->property("navigationIndicatorDirection").toInt() == 0,
+          "do not show indicator when back navigation is unavailable");
     webView->setProperty("backAvailable", true);
     webView->setProperty("forwardAvailable", true);
     check(QMetaObject::invokeMethod(root.data(), "navigateBack"), "invoke back navigation");
+    check(root->property("navigationIndicatorDirection").toInt() == -1,
+          "show back indicator after navigating backward");
     check(QMetaObject::invokeMethod(root.data(), "navigateForward"), "invoke forward navigation");
+    check(root->property("navigationIndicatorDirection").toInt() == 1,
+          "show forward indicator after navigating forward");
     check(webView->property("backCount").toInt() == 1, "navigate backward");
     check(webView->property("forwardCount").toInt() == 1, "navigate forward");
 
@@ -139,9 +147,13 @@ Item {
     touchEvent("pressed", 1, 0, 100);
     touchEvent("released", 1, width / 2, 100);
     check(webView->property("backCount").toInt() == 2, "left-edge swipe goes back");
+    check(root->property("navigationIndicatorDirection").toInt() == -1,
+          "left-edge swipe shows back indicator");
     touchEvent("pressed", 2, width, 100);
     touchEvent("released", 2, width / 2, 100);
     check(webView->property("forwardCount").toInt() == 2, "right-edge swipe goes forward");
+    check(root->property("navigationIndicatorDirection").toInt() == 1,
+          "right-edge swipe shows forward indicator");
     touchEvent("pressed", 6, width / 2, 100);
     touchEvent("released", 6, width, 100);
     check(webView->property("backCount").toInt() == 3, "center swipe goes back");

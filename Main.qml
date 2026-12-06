@@ -14,6 +14,7 @@ Item {
     property string coverUrl: ""
     property real currentTime: 0
     property real duration: 0
+    property int navigationIndicatorDirection: 0
     property string pageStatus: "Загрузка каталога…"
     readonly property bool darkTheme: Theme.colorScheme === Theme.LightOnDark
     readonly property color panelColor: darkTheme ? "#17212b" : "#f4f4f4"
@@ -141,6 +142,11 @@ Item {
         })
     }
 
+    function showNavigationIndicator(direction) {
+        root.navigationIndicatorDirection = direction
+        navigationIndicatorTimer.restart()
+    }
+
     function togglePlayback() {
         runPlayerCommand("var bar=document.querySelector('.player__wrapper--bar[data-bid]');"
                          + "var button=bar&&bid===bar.getAttribute('data-bid')"
@@ -171,13 +177,17 @@ Item {
     }
 
     function navigateBack() {
-        if (webView.canGoBack())
+        if (webView.canGoBack()) {
             webView.goBack()
+            showNavigationIndicator(-1)
+        }
     }
 
     function navigateForward() {
-        if (webView.canGoForward())
+        if (webView.canGoForward()) {
             webView.goForward()
+            showNavigationIndicator(1)
+        }
     }
 
     AppBar {
@@ -271,6 +281,53 @@ Item {
             root.pageStatus = "Не удалось загрузить сайт"
         }
         Component.onCompleted: url = "https://akniga.org/"
+    }
+
+    Item {
+        anchors.fill: webView
+        z: 5
+
+        Rectangle {
+            id: navigationIndicator
+            objectName: "navigationIndicator"
+            width: Theme.itemSizeExtraLarge * 1.7
+            height: Theme.itemSizeLarge
+            x: root.navigationIndicatorDirection < 0
+               ? parent.width * 0.2 - width / 2
+               : parent.width * 0.8 - width / 2
+            anchors.verticalCenter: parent.verticalCenter
+            visible: root.navigationIndicatorDirection !== 0 || opacity > 0
+            opacity: root.navigationIndicatorDirection !== 0 ? 1 : 0
+            radius: height / 2
+            color: root.panelColor
+            border.color: root.buttonColor
+            border.width: 1
+
+            Behavior on opacity {
+                NumberAnimation { duration: 180 }
+            }
+
+            Row {
+                anchors.centerIn: parent
+                spacing: Theme.paddingSmall
+
+                Image {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: Theme.iconSizeSmall
+                    height: width
+                    source: "image://theme/icon-m-back"
+                    rotation: root.navigationIndicatorDirection < 0 ? 0 : 180
+                }
+
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: root.navigationIndicatorDirection < 0 ? "Назад" : "Вперёд"
+                    color: Theme.primaryColor
+                    font.pixelSize: Theme.fontSizeSmall
+                    font.bold: true
+                }
+            }
+        }
     }
 
     MouseArea {
@@ -455,6 +512,7 @@ Item {
                             font.pixelSize: Theme.fontSizeTiny
                         }
                     }
+
                     MouseArea {
                         id: controlMouse
                         anchors.fill: parent
@@ -473,5 +531,12 @@ Item {
         repeat: true
         running: root.pageLoaded
         onTriggered: root.syncPlayer()
+    }
+
+    Timer {
+        id: navigationIndicatorTimer
+        interval: 900
+        repeat: false
+        onTriggered: root.navigationIndicatorDirection = 0
     }
 }

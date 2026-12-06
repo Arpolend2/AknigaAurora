@@ -4,6 +4,13 @@ A lightweight Aurora OS application for browsing https://akniga.org. The site
 opens in Aurora's Chromium WebView; the compact player stays visible while
 browsing and follows the current book page.
 
+## Store screenshots
+
+<p align="center">
+  <img src="assets/store/01-akniga.png" width="32%" alt="Akniga audiobook player in the app" />
+  <img src="assets/store/02-cover.png" width="32%" alt="Akniga playback controls on the system cover" />
+</p>
+
 The player bar shows the book cover, title and author, playback position and
 duration. Its play/pause and 15-second skip buttons control the site's HTML
 audio player. Tapping the progress line seeks within the current track.

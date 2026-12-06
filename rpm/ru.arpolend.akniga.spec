@@ -1,7 +1,7 @@
 Name:       ru.arpolend.akniga
 Summary:    Akniga audiobook browser for Aurora OS
-Version:    0.1.0
-Release:    1
+Version:    1.0.1
+Release:    2
 License:    WTFPL
 Source0:    %{name}-%{version}.tar.bz2
 

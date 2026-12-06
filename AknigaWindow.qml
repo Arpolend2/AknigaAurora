@@ -8,29 +8,53 @@ ApplicationWindow {
 
     cover: Component {
         CoverBackground {
-            Column {
+            Row {
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.top: parent.top
                 anchors.bottom: coverActionArea.top
                 anchors.margins: Theme.paddingMedium
-                spacing: Theme.paddingSmall
+                spacing: Theme.paddingMedium
                 clip: true
 
-                Label {
-                    width: parent.width
-                    text: window.player ? window.player.bookTitle : "Выберите аудиокнигу"
-                    font.pixelSize: Theme.fontSizeSmall
-                    wrapMode: Text.Wrap
-                    maximumLineCount: 3
-                    elide: Text.ElideRight
-                }
-                Label {
-                    width: parent.width
-                    text: window.player ? window.player.bookAuthor : ""
-                    font.pixelSize: Theme.fontSizeExtraSmall
+                Rectangle {
+                    id: bookCover
+                    width: visible ? Math.min(parent.height, parent.width * 0.4) : 0
+                    height: width
+                    anchors.verticalCenter: parent.verticalCenter
+                    radius: Theme.paddingSmall
                     color: Theme.secondaryColor
-                    elide: Text.ElideRight
+                    visible: window.player && window.player.coverUrl !== ""
+                    clip: true
+
+                    Image {
+                        anchors.fill: parent
+                        source: window.player ? window.player.coverUrl : ""
+                        fillMode: Image.PreserveAspectCrop
+                        asynchronous: true
+                    }
+                }
+
+                Column {
+                    width: parent.width - (bookCover.visible ? bookCover.width + parent.spacing : 0)
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: Theme.paddingSmall
+
+                    Label {
+                        width: parent.width
+                        text: window.player ? window.player.bookTitle : "Выберите аудиокнигу"
+                        font.pixelSize: Theme.fontSizeSmall
+                        wrapMode: Text.Wrap
+                        maximumLineCount: 3
+                        elide: Text.ElideRight
+                    }
+                    Label {
+                        width: parent.width
+                        text: window.player ? window.player.bookAuthor : ""
+                        font.pixelSize: Theme.fontSizeExtraSmall
+                        color: Theme.secondaryColor
+                        elide: Text.ElideRight
+                    }
                 }
             }
             CoverActionList {
